@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import rolloutPost from "../content/work/long-horizon-training.post.md";
 import "katex/dist/katex.min.css";
-import { Evaluation, Traces, figures } from "./RolloutFigures";
+import { figures } from "./RolloutFigures";
 import "./rollout-figures.css";
 
 const bylineDate = new Intl.DateTimeFormat("en-US", {
@@ -54,10 +54,6 @@ export function RolloutPost() {
         <div className="rollout-prose">
           {rolloutPost.blocks.map((block, index) => {
             if ("figure" in block) {
-              if (block.figure === "retailEvaluation" || block.figure === "retailTraces") {
-                const Chart = block.figure === "retailEvaluation" ? Evaluation : Traces;
-                return rolloutPost.retail && <Chart key={index} study={rolloutPost.retail} />;
-              }
               const Figure = figures[block.figure];
               return <Figure key={index} />;
             }

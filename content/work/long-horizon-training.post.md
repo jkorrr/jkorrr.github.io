@@ -122,7 +122,7 @@ At **startup**, we pause at 4 ready groups. An **idle trainer** triggers an imme
 
 ### Understanding Policy Staleness
 
-Starting too late leaves the trainer waiting. Starting too early gives the policy more time to change before we train on the data.
+Policy staleness becomes an increasingly important factor as we scale and think about how much slower our sampler rolls out decoding vs our trainer training.
 
 ::figure age
 
@@ -137,8 +137,6 @@ Let \(b,f,g,v\) be the policy versions when we sample the token, finish that att
 +
 \underbrace{v-g}_{\text{Queue wait}}
 ~~~
-
-Only 2 of those 5 updates happened in the queue. Changing when we start new work can help with that wait. It still leaves us with the updates that happened while the conversation and the other attempts were running.
 
 ## Off-Policy Learning
 
@@ -342,55 +340,63 @@ We adapted [AReaL’s async training loop](https://arxiv.org/abs/2505.24298) for
 
 ### Results
 
-Did training on fresher conversations help the agent solve more tasks? At update 20, **Naive passed 38 of 140 attempts and Combined passed 21**. The gap grew from 6 passes at update 10 to 17. With seven attempts per task, just three tasks could account for that entire gap.
+The first thing I wanted to know was whether getting fresher conversations to the trainer actually helped the agent solve more tasks.
+
+At update 10, Naive passed 30 of 140 attempts and Combined passed 24. By update 20, **Naive passed 38 and Combined passed 21**. We tried each task seven times, so a difference on just three tasks could account for the entire gap.
 
 ::figure evaluation
 
 #### Did we actually reduce staleness?
 
-Yes. Across the 20 updates, **22.2%** of Naive’s action tokens were at least three policy versions old when the trainer took them. For Combined, that share fell to **3.8%**.
+We did. By the time the trainer got to them, **22.2%** of Naive’s action tokens were at least three policy versions old. For Combined, that dropped to **3.8%**.
 
-What caught my eye was how much the responses changed. In the first five updates, Naive averaged 572 action tokens per response and Combined averaged 605. In the last five, those averages were **56 and 799**. These counts include reasoning tokens. They don’t measure how much text the user saw.
+What surprised me was how differently the two agents responded by the end of training. Over the first five updates, they averaged about 600 tokens per response. Over the last five, Naive averaged **56** and Combined averaged **799**, including reasoning.
 
 ::figure traces
 
-Take a look at Naive from update 15 on. Every action token in those batches was at least three versions old. How does that square with 22.2% across the run? Those short responses account for a small fraction of the total tokens. Giving every update equal weight would tell a different story.
+Look at Naive from update 15 onwards. Every token in those last six batches was at least three versions old. How can that average out to 22.2% over the whole run? By then, Naive’s responses were so short that those six batches accounted for just **5% of all its action tokens**.
 
-That also matters for the question I started with. We matched the number of training updates. Combined trained on 4.02 million action tokens and Naive on 2.09 million. Those counts exclude work the trainer never consumed. We still need a comparison at the same generation budget.
+We gave both runs 20 updates, but Combined trained on 4.02 million action tokens and Naive trained on 2.09 million. I’d like to see what happens if we give both agents the same budget for generating conversations.
 
 #### A note on reward hacking
 
-The logs confirmed that Naive learned to get full credit without resolving the customer’s request. On **6 of 20 held-out Airline tasks**, all the evaluator needed was an unchanged booking and a valid end to the conversation. On task 13, that meant the agent could skip the handoff to a human and still pass.
+In task 13, the reference agent handed the customer off to a human. The agent could skip the handoff, leave the booking alone and still get full credit.
 
-Naive’s responses got **90% shorter** over training. Averaged over each block of five updates, the counts fell from **572 to 409 to 165 to 56** action tokens per response, including reasoning.
+On **6 of the 20 held-out tasks**, an unchanged booking and a valid end to the conversation were enough to pass. The logs confirmed Naive learned to take that shortcut. Its responses got **90% shorter** over training, averaging 572, 409, 165 and 56 action tokens across successive blocks of five updates.
 
 ## Future work
 
+### How much staleness can we avoid?
+
+Imagine you’re 200 turns into a conversation. The agent started on v1 and is now on v5. Even if I could get that conversation to the trainer the instant it ended, the first turn would already be four updates old.
+
+Now suppose it sits in the queue until v8. Of the seven updates that went by, **three happened while the conversation was waiting**. Those are the ones I’d try to save by changing when we start new work.
+
+We saw both cases in a queue simulation. When the trainer was slow, timing new starts brought the average wait down from **2.45 to 1.66 updates**. When it was fast, **74% of groups** spanned a policy update before they even finished, under either schedule.
+
+That leaves me with a question about the first turn. How differently would the agent respond if we asked it the same thing now?
+
 ### Closing the loop between the learner and sampler
 
-Our scheduler knows how fast the trainer consumes data. How much did the policy change in that time? Two updates early in training could move the policy more than eight updates later on.
+Our scheduler knows how quickly the trainer goes through a batch. I’d also like it to know how much the policy changed along the way. Two updates early in training could change the agent’s answer more than eight updates later on.
 
-I’d track policy divergence and the variance of the correction alongside training time. The signal I’m most excited about is **how much probability mass we clip away**.
+Take token A in the example below. The sampler gave it a 10% chance. Two updates later, the learner gives it 48%. We cap the importance weight at 2, so the most we can recover is 20%. **That leaves 28 percentage points unaccounted for.**
 
-For the same history, let \(q\) be the sampling policy and \(b\) the policy when the trainer takes the batch. If the sampler gives a token 10%, our cap of 2 lets us recover at most 20%. Summing the excess across tokens gives us
+::figure feedback
+
+Switch to the later example. Eight updates have gone by, but the probability only moved from 10% to 12%. We can account for that entire change without hitting the cap. I’d be comfortable letting the sampler work further ahead in that case.
+
+The quantity I’d feed back to the sampler is **how much probability mass we clip away**. For the same conversation history, let \(q\) be the sampling policy and \(b\) the policy when the trainer takes the batch. We add up whatever falls above the cap for each token.
 
 ~~~math
 D(b,q)=\sum_a \max\{0, b(a)-2q(a)\}
 ~~~
 
-::figure feedback
-
-We already draw independent tokens \(z_i\sim q\) for [score centering](#score-centering). We can reuse them to estimate \(D\) without another forward pass.
+The part I like about this is that we already draw independent tokens \(z_i\sim q\) for [score centering](#score-centering). We can reuse those samples to estimate \(D\) without another forward pass.
 
 ~~~math
 \widehat D=\frac{1}{N}\sum_{i=1}^{N}
 \max\!\left\{0,\frac{b(z_i)}{q(z_i)}-2\right\}
 ~~~
 
-A single rare token can dominate that estimate. I’d smooth it over several batches, let the sampler run further ahead when it stays low and pull back when it rises, as long as the trainer still has work.
-
-### How much staleness can we avoid?
-
-Say a 200-turn conversation starts at v1, finishes at v5 and reaches the trainer at v8. The first turn is seven updates old. **Four happened during the conversation and three in the queue.** At the same update cadence, even an empty queue leaves us with the first four.
-
-We saw both cases in a queue simulation. With a slow trainer, timing new starts cut the average queue wait from **2.45 to 1.66 updates**. With a fast trainer, **74%** of groups spanned at least one policy update before they finished under either schedule. That’s where I’d test whether the earliest turns need a different correction.
+One rare token can throw off the estimate, so I’d smooth it over a few batches. If we keep clipping a lot of mass, I’d start new conversations a little later. The limit is how long we can wait before the trainer runs out of work.

@@ -5,9 +5,8 @@ declare module "*.post.md" {
     author: string;
     date: string;
     codeUrl: string;
-    retail?: import("./RolloutFigures").Study | null;
     headings: Array<{ id: string; title: string }>;
-    blocks: Array<{ html: string } | { figure: keyof typeof import("./RolloutFigures").figures | "retailEvaluation" | "retailTraces" }>;
+    blocks: Array<{ html: string } | { figure: keyof typeof import("./RolloutFigures").figures }>;
   };
   export default post;
 }

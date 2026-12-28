@@ -1,13 +1,12 @@
-import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import katex from "katex";
 import MarkdownIt from "markdown-it";
-import { normalizePath, type Plugin } from "vite";
+import type { Plugin } from "vite";
 import { parse } from "yaml";
 
 const source = new URL("../content/work/long-horizon-training.post.md", import.meta.url);
 const markdown = new MarkdownIt({ html: false });
-const figures = ["system", "loop", "order", "backlog", "backpressure", "age", "conversation", "ratios", "ppo", "prefix", "tokens", "centering", "evaluation", "traces", "feedback", "retailEvaluation", "retailTraces"] as const;
+const figures = ["system", "loop", "order", "backlog", "backpressure", "age", "conversation", "ratios", "ppo", "prefix", "tokens", "centering", "evaluation", "traces", "feedback"] as const;
 
 markdown.inline.ruler.before("escape", "work_inline_math", (state, silent) => {
   if (!state.src.startsWith("\\(", state.pos)) return false;
@@ -112,74 +111,16 @@ function readPost(text: string) {
   };
 }
 
-const retailSetup = new URL("../content/work/retail-setup.md", import.meta.url);
-const reviewedFile = new URL("../content/work/retail-results.json", import.meta.url);
-const draftFile = new URL("../data/private/retail-preview.json", import.meta.url);
-
-async function readResults(file: URL) {
-  try {
-    return JSON.parse(await readFile(file, "utf8"));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw error;
-  }
-}
-
-// The live monitor can only stage a draft. A production build never reads it.
-async function withStudy(text: string, dev: boolean) {
-  const reviewed = await readResults(reviewedFile);
-  if (!reviewed && !dev) return readPost(text);
-  const plan = reviewed ?? await readResults(draftFile);
-  if (!plan) return readPost(text);
-  const retail = plan.runs ? plan : null;
-  const labels: Record<string, string | number> = {
-    heading: reviewed ? "Experimental Setup" : "Next experiment · Retail",
-    train: plan.train, heldout: plan.heldout, model: plan.model, seed: plan.seed,
-    repeats: plan.attempts / plan.heldout, checkpoints: plan.checkpoints.join(", "),
-  };
-  const setup = (await readFile(retailSetup, "utf8")).replace(/\{\{(\w+)\}\}/g, (_, key) => {
-    if (!(key in labels)) throw new Error("Unknown Retail field " + key);
-    return String(labels[key]);
-  });
-  let after = "";
-  if (reviewed) {
-    const start = text.search(/^### Experimental Setup\s*$/m);
-    if (start < 0) throw new Error("Missing experimental setup heading");
-    const following = text.slice(start).search(/^## /m);
-    if (following !== -1) after = "\n\n" + text.slice(start + following);
-    text = text.slice(0, start);
-  }
-  const status = reviewed ? "### Results" : retail
-    ? "#### Retail results · local preview"
-    : "*Local preview. The plots will appear once both runs and their evaluations are verified.*";
-  const charts = retail ? "\n\n::figure retailEvaluation\n\n::figure retailTraces" : "";
-  return { ...readPost(text + "\n\n" + setup + "\n" + status + charts + after), retail };
-}
-
 export function workPost(): Plugin {
-  let dev = false;
   return {
-    configResolved(config) { dev = config.command === "serve"; },
     name: "work-post-markdown",
-    configureServer(server) {
-      // Optional snapshots don't exist on a fresh checkout. Watch for creation too.
-      const files = [retailSetup, reviewedFile, draftFile].map(url => normalizePath(fileURLToPath(url)));
-      server.watcher.add(files);
-      server.watcher.on("all", (event, path) => {
-        if (!["add", "change", "unlink"].includes(event) || !files.includes(normalizePath(path))) return;
-        const modules = server.moduleGraph.getModulesByFile(normalizePath(fileURLToPath(source)));
-        for (const mod of modules ?? []) server.moduleGraph.invalidateModule(mod);
-        server.ws.send({ type: "full-reload" });
-      });
-    },
     transform: {
       filter: { id: /\.post\.md(?:\?[^#]*)?$/ },
-      async handler(text, id) {
+      handler(text, id) {
+        const post = readPost(text);
         if (id.endsWith("?meta")) {
-          const post = readPost(text);
           return { code: `export default ${JSON.stringify({ title: post.title, date: post.date })};`, map: null };
         }
-        const post = await withStudy(text, dev);
         return { code: `export default ${JSON.stringify(post)};`, map: null };
       },
     },
