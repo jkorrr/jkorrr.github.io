@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
+import MarkdownIt from "markdown-it";
+import { parse } from "yaml";
 
 const distRoot = new URL("../dist/", import.meta.url);
 const sourceRoot = new URL("../src/", import.meta.url);
 
 test("builds the homepage, focused documentation pages, and seven travel journals", async () => {
+  const post = await readFile(new URL("../content/work/long-horizon-training.post.md", import.meta.url), "utf8");
+  const { title: postTitle } = parse(post.split(/^---\r?$/m)[1]);
   const pages = [
     ["index.html", /<title>jathin<\/title>/i],
     ["work/index.html", /<title>work — jathin<\/title>/i],
@@ -32,6 +36,10 @@ test("builds the homepage, focused documentation pages, and seven travel journal
     assert.match(html, /id="root"/i);
   }
 
+  const article = await readFile(new URL("work/exploring-rl-for-long-horizon-tasks/index.html", distRoot), "utf8");
+  assert.ok(article.includes(`<title>${MarkdownIt().utils.escapeHtml(postTitle)} — jathin</title>`));
+  assert.ok(article.includes(`<meta property="og:title" content="${MarkdownIt().utils.escapeHtml(postTitle)}"`));
+  assert.doesNotMatch(article, /%WORK_POST_/);
   await assert.rejects(access(new URL("about/index.html", distRoot)));
 });
 
@@ -110,15 +118,14 @@ test("preserves typography, themes, spotlight, and responsive navigation", async
   const eatsData = await readFile(new URL("eatsData.ts", sourceRoot), "utf8");
   const mapGeometry = await readFile(new URL("mapGeometry.ts", sourceRoot), "utf8");
 
-  assert.match(main, /@fontsource-variable\/geist\/wght\.css/i);
+  assert.match(main, /@fontsource\/libertinus-serif\/latin-400\.css/i);
   assert.match(app, /FaGithub/i);
   assert.match(app, /matchMedia\("\(pointer: fine\)"\)/i);
   assert.match(app, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/i);
   assert.match(app, /requestAnimationFrame\(paint\)/i);
   assert.match(app, /localStorage\.setItem\(themeStorageKey/i);
   assert.match(styles, /--background:\s*#050505/i);
-  assert.match(styles, /--font-sans:\s*"Geist Variable"/i);
-  assert.match(styles, /--font-serif:\s*Georgia/i);
+  assert.match(styles, /--font-site:\s*"Libertinus Serif"/i);
   assert.match(styles, /\.life-menu/i);
   assert.match(styles, /\.document-page/i);
   assert.match(styles, /\.training-axis/i);

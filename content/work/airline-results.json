@@ -1,0 +1,54 @@
+[
+  {
+    "name": "Naive",
+    "passes": [30,38],
+    "steps": [
+      { "actionTokens": 247008, "responses": 395, "lagPercent": 0 },
+      { "actionTokens": 225732, "responses": 375, "lagPercent": 0 },
+      { "actionTokens": 229830, "responses": 366, "lagPercent": 20.09572 },
+      { "actionTokens": 142988, "responses": 285, "lagPercent": 2.17641 },
+      { "actionTokens": 151720, "responses": 323, "lagPercent": 33.04442 },
+      { "actionTokens": 212893, "responses": 365, "lagPercent": 49.17165 },
+      { "actionTokens": 135242, "responses": 327, "lagPercent": 3.19797 },
+      { "actionTokens": 118799, "responses": 334, "lagPercent": 35.08868 },
+      { "actionTokens": 122245, "responses": 342, "lagPercent": 16.39249 },
+      { "actionTokens": 124067, "responses": 378, "lagPercent": 27.04909 },
+      { "actionTokens": 120880, "responses": 385, "lagPercent": 0 },
+      { "actionTokens": 75142, "responses": 351, "lagPercent": 4.73503 },
+      { "actionTokens": 44601, "responses": 336, "lagPercent": 54.34183 },
+      { "actionTokens": 29085, "responses": 408, "lagPercent": 87.95255 },
+      { "actionTokens": 16084, "responses": 253, "lagPercent": 100 },
+      { "actionTokens": 17978, "responses": 376, "lagPercent": 100 },
+      { "actionTokens": 23980, "responses": 416, "lagPercent": 100 },
+      { "actionTokens": 17963, "responses": 208, "lagPercent": 100 },
+      { "actionTokens": 14425, "responses": 318, "lagPercent": 100 },
+      { "actionTokens": 15739, "responses": 295, "lagPercent": 100 }
+    ]
+  },
+  {
+    "name": "Combined",
+    "passes": [24,21],
+    "steps": [
+      { "actionTokens": 215059, "responses": 391, "lagPercent": 0 },
+      { "actionTokens": 260481, "responses": 397, "lagPercent": 0 },
+      { "actionTokens": 232653, "responses": 360, "lagPercent": 0 },
+      { "actionTokens": 199021, "responses": 360, "lagPercent": 20.02151 },
+      { "actionTokens": 178292, "responses": 287, "lagPercent": 14.91542 },
+      { "actionTokens": 175964, "responses": 288, "lagPercent": 0 },
+      { "actionTokens": 236402, "responses": 367, "lagPercent": 0 },
+      { "actionTokens": 172152, "responses": 293, "lagPercent": 0 },
+      { "actionTokens": 193282, "responses": 316, "lagPercent": 0 },
+      { "actionTokens": 160338, "responses": 269, "lagPercent": 0 },
+      { "actionTokens": 178502, "responses": 284, "lagPercent": 0 },
+      { "actionTokens": 145201, "responses": 211, "lagPercent": 0 },
+      { "actionTokens": 163453, "responses": 248, "lagPercent": 0 },
+      { "actionTokens": 250590, "responses": 304, "lagPercent": 0 },
+      { "actionTokens": 180516, "responses": 246, "lagPercent": 0 },
+      { "actionTokens": 294895, "responses": 323, "lagPercent": 16.75308 },
+      { "actionTokens": 223580, "responses": 282, "lagPercent": 0 },
+      { "actionTokens": 205620, "responses": 273, "lagPercent": 0 },
+      { "actionTokens": 141089, "responses": 187, "lagPercent": 4.41211 },
+      { "actionTokens": 216803, "responses": 290, "lagPercent": 14.66308 }
+    ]
+  }
+]

@@ -11,9 +11,8 @@
   --spotlight-color: rgba(77, 126, 171, 0.22);
   --pointer-x: 50vw;
   --pointer-y: 35vh;
-  --font-sans: "Geist Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-serif: Georgia, "Times New Roman", serif;
-  font-family: var(--font-sans);
+  --font-site: "Libertinus Serif", Georgia, "Times New Roman", serif;
+  font-family: var(--font-site);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -191,7 +190,7 @@ button {
   color: var(--muted);
 }
 
-.site-nav a[aria-current="page"],
+.site-nav a[aria-current],
 .life-nav > button.is-active {
   color: var(--text);
 }
@@ -262,7 +261,6 @@ button {
   z-index: 1;
   max-width: 12ch;
   margin: 0;
-  font-family: var(--font-serif);
   font-size: clamp(4rem, 10vw, 7.5rem);
   font-weight: 400;
   line-height: 0.96;
@@ -349,7 +347,6 @@ button {
 
 .document-intro h1 {
   margin: 0;
-  font-family: var(--font-serif);
   font-size: clamp(3.8rem, 9vw, 6rem);
   font-weight: 400;
   line-height: 0.96;
@@ -376,7 +373,7 @@ button {
   border-bottom: 1px solid var(--line);
 }
 
-.document-index h2 {
+.document-index h3 {
   margin: 0;
   font-size: 0.78rem;
   font-weight: 500;
@@ -391,6 +388,246 @@ button {
 .document-index a {
   font-size: 0.78rem;
   white-space: nowrap;
+}
+
+body:has(.work-page, .rollout-page) {
+  min-width: 0;
+}
+
+.work-page .document-intro {
+  padding-bottom: clamp(2.5rem, 6vh, 3.5rem);
+}
+
+.work-section-title {
+  margin: 0 0 0.7rem;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.work-posts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-posts li {
+  padding: 0.85rem 0 0.95rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.work-post-title {
+  font-size: clamp(1.15rem, 3vw, 1.38rem);
+  line-height: 1.3;
+}
+
+a.work-post-title {
+  text-decoration-color: var(--muted);
+}
+
+.work-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.work-entry-meta span:first-child {
+  color: var(--accent);
+}
+
+.work-links {
+  margin-top: 2.8rem;
+}
+
+.rollout-header {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.rollout-back {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.rollout-header h1 {
+  margin: 1.45rem 0 0;
+  font-size: clamp(2.45rem, 7.8vw, 4.35rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.033em;
+  text-wrap: balance;
+}
+
+.rollout-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.75rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.98rem;
+  list-style: none;
+}
+
+.rollout-byline li + li {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 1px solid var(--line);
+}
+
+.rollout-byline a {
+  color: var(--accent);
+}
+
+.rollout-deck {
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  font-size: clamp(1.05rem, 2.4vw, 1.23rem);
+}
+
+.rollout-prose {
+  margin-top: 1.85rem;
+  font-size: 1.18rem;
+  line-height: 1.62;
+}
+
+.rollout-prose p {
+  margin: 0 0 1rem;
+}
+
+.rollout-contents {
+  padding: 1.15rem 0 1.25rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1rem;
+}
+
+.rollout-contents ul {
+  display: grid;
+  gap: 0.16rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rollout-contents a {
+  text-decoration: none;
+}
+
+.rollout-contents a:hover,
+.rollout-contents a:focus-visible {
+  color: var(--accent);
+}
+
+@media (min-width: 58rem) {
+  body:has(.rollout-page) {
+    overflow-x: clip;
+  }
+
+  .rollout-page:has(.rollout-contents) {
+    width: 100%;
+  }
+
+  .rollout-article:has(.rollout-contents) {
+    display: grid;
+    grid-template-columns: minmax(10rem, 12rem) minmax(0, 42.5rem);
+    grid-template-areas: "contents header" "contents prose";
+    justify-content: center;
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .rollout-header {
+    grid-area: header;
+  }
+
+  .rollout-prose {
+    grid-area: prose;
+    min-width: 0;
+  }
+
+  .rollout-contents {
+    grid-area: contents;
+    position: sticky;
+    inset-block-start: 2rem;
+    align-self: start;
+    max-height: calc(100dvh - 4rem);
+    margin-block-start: 3rem;
+    padding: 0.25rem 0.5rem;
+    overflow: auto;
+    border: 0;
+  }
+
+  .rollout-contents ul {
+    gap: 0.35rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .rollout-contents a {
+    display: block;
+    color: var(--muted);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .rollout-contents a:hover,
+  .rollout-contents a:focus-visible {
+    color: var(--text);
+  }
+}
+
+.rollout-prose h2 {
+  margin: 1.85rem 0 0.6rem;
+  font-size: clamp(1.65rem, 4.2vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.rollout-prose h3 {
+  margin: 1.5rem 0 0.45rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.rollout-equation {
+  margin: 1rem 0 1.2rem;
+  padding-block: 0.2rem;
+  overflow-x: auto;
+  font-size: 0.94em;
+}
+
+.rollout-equation .katex-display {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+}
+
+.rollout-prose pre {
+  overflow-x: auto;
+  padding: 0.85rem;
+  background: var(--surface);
+}
+
+.rollout-prose table {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.rollout-prose th,
+.rollout-prose td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.rollout-prose img {
+  max-width: 100%;
+  height: auto;
 }
 
 .document-list {
@@ -468,7 +705,6 @@ button {
   align-self: end;
   margin: 0;
   color: var(--muted);
-  font-family: var(--font-serif);
   font-size: clamp(1.25rem, 2.4vw, 1.65rem);
   line-height: 1.25;
   letter-spacing: -0.025em;
@@ -576,7 +812,6 @@ button {
 .fitness-philosophy p {
   margin: 0;
   max-width: 34rem;
-  font-family: var(--font-serif);
   font-size: clamp(1.45rem, 3.5vw, 2.15rem);
   line-height: 1.22;
   letter-spacing: -0.03em;
@@ -606,7 +841,6 @@ button {
 .training-goals strong {
   display: block;
   margin: 0.35rem 0 0.4rem;
-  font-family: var(--font-serif);
   font-size: clamp(1.8rem, 4vw, 2.5rem);
   font-weight: 400;
   line-height: 1;
@@ -1304,7 +1538,6 @@ button {
   border-radius: 50%;
   background: rgb(5 5 5 / 0.68);
   color: #fff;
-  font-family: Arial, sans-serif;
   font-size: 2rem;
   line-height: 0.8;
   opacity: 0.9;
@@ -1800,6 +2033,13 @@ button {
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.75rem;
+}
+
+@media (max-width: 380px) {
+  #work .essay-row {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
 }
 
 @media (max-width: 600px) {

@@ -1,14 +1,17 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { workPost } from "./scripts/work-post";
 
 export default defineConfig({
   base: "/",
-  plugins: [react()],
+  plugins: [workPost(), react()],
   build: {
     rollupOptions: {
       input: {
         home: "index.html",
         work: "work/index.html",
+        "work-long-horizon": "work/exploring-rl-for-long-horizon-tasks/index.html",
+        "work-preview-redirect": "work/the-ticket-at-turn-5/index.html",
         thoughts: "thoughts/index.html",
         fitness: "fitness/index.html",
         books: "books/index.html",

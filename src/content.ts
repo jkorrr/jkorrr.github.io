@@ -1,3 +1,5 @@
+import longHorizonPost from "../content/work/long-horizon-training.post.md?meta";
+
 export type SocialPlatform = "github" | "linkedin" | "instagram";
 
 export interface SocialLink {
@@ -20,6 +22,19 @@ export interface WorkArea {
   linkLabel: string;
   href: string;
 }
+
+export interface WorkEntry {
+  title: string;
+  kind: "blog" | "experiment";
+  date: string;
+  href: string;
+}
+
+export const rolloutPost = {
+  ...longHorizonPost,
+  kind: "blog",
+  href: "/work/exploring-rl-for-long-horizon-tasks/",
+} satisfies WorkEntry;
 
 export interface DocumentationEntry {
   title: string;
@@ -93,6 +108,7 @@ export interface SiteContent {
   now: string;
   work: {
     description: string;
+    entries: WorkEntry[];
     areas: WorkArea[];
   };
   thoughts: {
@@ -113,6 +129,7 @@ export const siteContent: SiteContent = {
   now: "i’m a recent berkeley eecs grad, raised in la. i write about my raw, unfiltered thoughts on the world across travel, tech, fitness, & food. right now, i’m exploring infra + performance problems @ openai.",
   work: {
     description: "a small index of what i’m exploring.",
+    entries: [rolloutPost],
     areas: [
       {
         label: "engineering",

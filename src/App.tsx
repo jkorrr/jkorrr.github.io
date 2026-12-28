@@ -1,13 +1,14 @@
 import { motion, useReducedMotion } from "motion/react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { FaDumbbell, FaGithub, FaInstagram, FaLinkedinIn, FaPersonRunning } from "react-icons/fa6";
-import { siteContent, type LifePageContent, type SocialPlatform, type TravelPlace } from "./content";
+import { rolloutPost, siteContent, type LifePageContent, type SocialPlatform, type TravelPlace } from "./content";
 import { TravelMap } from "./TravelMap";
 
 const EatsArchive = lazy(() => import("./EatsArchive").then((module) => ({ default: module.EatsArchive })));
+const RolloutPost = lazy(() => import("./RolloutPost").then((module) => ({ default: module.RolloutPost })));
 
 type Theme = "dark" | "light";
-type PageId = "home" | "work" | "thoughts" | "fitness" | "eats" | "travel" | "travel-detail" | "books";
+type PageId = "home" | "work" | "work-post" | "thoughts" | "fitness" | "eats" | "travel" | "travel-detail" | "books";
 
 const themeStorageKey = "jkorr-theme";
 const lifePages = siteContent.life.map((page) => ({
@@ -29,6 +30,7 @@ function getTravelSlug() {
 }
 
 function getCurrentPage(): PageId {
+  if (`${window.location.pathname.replace(/\/$/, "")}/` === rolloutPost.href) return "work-post";
   if (getTravelSlug()) return "travel-detail";
   const segment = window.location.pathname.split("/").filter(Boolean).at(-1);
   return segment === "work" || segment === "thoughts" || segment === "fitness" || segment === "eats" || segment === "travel" || segment === "books"
@@ -136,7 +138,7 @@ function Header({ currentPage, theme, onToggleTheme }: { currentPage: PageId; th
 
       <nav className="site-nav" aria-label="primary navigation">
         <a href="/#now">now</a>
-        <a href="/work/" aria-current={currentPage === "work" ? "page" : undefined}>work</a>
+        <a href="/work/" aria-current={currentPage === "work" ? "page" : currentPage === "work-post" ? "location" : undefined}>work</a>
         <a href="/thoughts/" aria-current={currentPage === "thoughts" ? "page" : undefined}>thoughts</a>
         <div className="life-nav" ref={lifeRef}>
           <button
@@ -242,6 +244,14 @@ function HomePage() {
       </Section>
       <Section id="work" title="work">
         <p>{siteContent.work.description}</p>
+        <ol className="essay-list">
+          {siteContent.work.entries.map((entry) => (
+            <li className="essay-row" key={entry.href}>
+              <a href={entry.href}>{entry.title}</a>
+              <time className="essay-meta" dateTime={entry.date}>{formatEssayDate(entry.date)}</time>
+            </li>
+          ))}
+        </ol>
         <a className="text-link" href="/work/">open the index <span aria-hidden="true">→</span></a>
       </Section>
       <Thoughts />
@@ -261,17 +271,31 @@ function DocumentIntro({ section, title, description }: { section: string; title
 
 function WorkPage() {
   return (
-    <main id="main-content" className="document-page">
+    <main id="main-content" className="document-page work-page">
       <DocumentIntro section="work" title="work" description={siteContent.work.description} />
-      <div className="document-index">
-        {siteContent.work.areas.map((area) => (
-          <section key={area.label} aria-labelledby={`${area.label}-title`}>
-            <h2 id={`${area.label}-title`}>{area.label}</h2>
-            <p>{area.description}</p>
-            <a href={area.href} target="_blank" rel="noreferrer">{area.linkLabel} <span aria-hidden="true">↗</span></a>
-          </section>
-        ))}
-      </div>
+      <section aria-labelledby="work-latest-title">
+        <h2 className="work-section-title" id="work-latest-title">latest</h2>
+        <ul className="work-posts">
+          {siteContent.work.entries.map((entry) => (
+            <li key={entry.title}>
+              <a className="work-post-title" href={entry.href}>{entry.title}</a>
+              <p className="work-entry-meta"><span>{entry.kind}</span><time dateTime={entry.date}>{formatEssayDate(entry.date)}</time></p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="work-links" aria-labelledby="work-links-title">
+        <h2 className="work-section-title" id="work-links-title">engineering &amp; research</h2>
+        <div className="document-index">
+          {siteContent.work.areas.map((area) => (
+            <section key={area.label} aria-labelledby={`${area.label}-title`}>
+              <h3 id={`${area.label}-title`}>{area.label}</h3>
+              <p>{area.description}</p>
+              <a href={area.href} target="_blank" rel="noreferrer">{area.linkLabel} <span aria-hidden="true">↗</span></a>
+            </section>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
@@ -470,6 +494,9 @@ function TravelDetailPage({ place }: { place: TravelPlace }) {
 
 function Page({ id }: { id: PageId }) {
   if (id === "work") return <WorkPage />;
+  if (id === "work-post") {
+    return <Suspense fallback={<main id="main-content" className="document-page" />}><RolloutPost /></Suspense>;
+  }
   if (id === "thoughts") return <ThoughtsPage />;
   if (id === "eats") return <EatsPage />;
   if (id === "travel") return <TravelPage />;
